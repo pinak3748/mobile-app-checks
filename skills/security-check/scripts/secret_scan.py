@@ -27,13 +27,14 @@ PATTERNS = [
     ("signing store password", re.compile(r"(?i)\b(?:storePassword|keyPassword)\s*[=:]\s*\S{4,}")),
 ]
 SKIP_DIRS = {".git", "node_modules", "build", ".dart_tool", "Pods", ".gradle", ".idea", "DerivedData", ".venv", "__pycache__"}
-SKIP_EXT = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".ttf", ".otf", ".woff", ".woff2", ".mp3", ".mp4", ".mov", ".zip", ".jar", ".class", ".so", ".a", ".pdf", ".keystore", ".jks"}
+SKIP_EXT = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".ttf", ".otf", ".woff", ".woff2", ".mp3", ".mp4", ".mov", ".zip", ".jar", ".class", ".so", ".a", ".pdf"}
 MAX_BYTES = 2_000_000
 
 
 def scan(root):
     hits = []
-    for base, dirs, files in os.walk(root):
+    walker = [(os.path.dirname(root), [], [os.path.basename(root)])] if os.path.isfile(root) else os.walk(root)
+    for base, dirs, files in walker:
         dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
         for name in files:
             if os.path.splitext(name)[1].lower() in SKIP_EXT:
@@ -59,6 +60,10 @@ def scan(root):
 def main():
     args = [a for a in sys.argv[1:] if a != "--json"]
     paths = args or ["."]
+    missing = [p for p in paths if not os.path.exists(p)]
+    if missing:
+        print(f"secret_scan.py: no such path: {', '.join(missing)}", file=sys.stderr)
+        sys.exit(2)
     hits = [h for p in paths for h in scan(p)]
     if "--json" in sys.argv:
         print(json.dumps(hits, indent=1))
