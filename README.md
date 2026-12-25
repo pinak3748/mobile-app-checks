@@ -2,6 +2,8 @@
 
 Three free Claude Code skills that catch what gets mobile apps rejected from the stores, or leaks user data, before you submit.
 
+Made by [MobileKit](https://mobilekit.co), the full idea-to-store pipeline for building mobile apps with Claude Code.
+
 | Skill | What it catches | Output |
 |---|---|---|
 | [`accessibility-check`](skills/accessibility-check/SKILL.md) | Text that breaks at large sizes, missing screen reader labels, low contrast, tiny touch targets, motion without a reduce option | Pass or fail per screen, with file and line |
